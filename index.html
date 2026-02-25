@@ -2,191 +2,173 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>AI Assistant (로봇 목소리 TTS)</title>
+<title>AI Assistant</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
-/* 생략없이 UI 전체 포함 */
+/* ---- 디자인 변수 ---- */
 :root {
   --bg: #ffffff;
   --glass: rgba(255,255,255,0.45);
-  --border: rgba(255,255,255,0.28);
+  --border: rgba(255,255,255,0.25);
   --text: #1c1e22;
   --soft: rgba(255,255,255,0.55);
   --blur: blur(20px);
-  --shadow-3d: 0 6px 18px rgba(0,0,0,0.12),
-               inset 0 1px 0 rgba(255,255,255,0.7);
-  --button-3d: 0 8px 22px rgba(0,0,0,0.15),
-               inset 0 1px 0 rgba(255,255,255,0.85);
+  --shadow-3d: 0 6px 18px rgba(0,0,0,0.12);
+  --button-3d: 
+    0 6px 14px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
 :root.dark {
-  --bg: #0e1016;
-  --glass: rgba(20,22,28,0.45);
-  --border: rgba(255,255,255,0.08);
-  --text: #f4f5f7;
-  --soft: rgba(40,42,48,0.35);
+  --bg: #0f0f13;
+  --glass: rgba(20,20,25,0.45);
+  --border: rgba(255,255,255,0.1);
+  --text: #f4f4f4;
+  --soft: rgba(40,40,45,0.4);
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  background: var(--bg);
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  display: flex;
-  justify-content: center;
-  padding: 14px;
-  min-height: 100vh;
-  color: var(--text);
+/* 공통 */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,system-ui;
+  display:flex;justify-content:center;
+  padding:14px;
+  min-height:100vh;
+  color:var(--text);
 }
 
-.app {
-  width: 100%;
-  max-width: 480px;
-  min-height: 90vh;
-  background: var(--glass);
-  backdrop-filter: var(--blur);
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-3d);
-  padding: 16px;
-  padding-bottom: 90px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.app{
+  width:100%; max-width:480px;
+  min-height:92vh;
+  background:var(--glass);
+  border-radius:24px;
+  border:1px solid var(--border);
+  backdrop-filter:var(--blur);
+  padding:16px 16px 100px;
+  position:relative;
+  box-shadow:var(--shadow-3d);
+  display:flex;
+  flex-direction:column;
 }
 
-/* 헤더 */
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--glass);
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  padding: 12px 14px;
-  margin-bottom: 12px;
+/* 상단 */
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 14px;
+  background:var(--glass);
+  border-radius:16px;
+  border:1px solid var(--border);
+}
+.theme-toggle{
+  background:var(--soft);
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  cursor:pointer;
 }
 
-.logo { font-size: 18px; font-weight: bold; }
+/* 채팅로그 */
+.chat-log{
+  flex:1;overflow-y:auto;
+  display:flex;flex-direction:column;gap:12px;
+  margin-top:12px;
+}
+.msg-container{
+  display:flex;gap:6px;
+  animation:bubble .25s cubic-bezier(.2,1.2,.3,1);
+}
+@keyframes bubble{0%{opacity:.2;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
 
-.theme-toggle {
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--soft);
-  border: 1px solid var(--border);
-  box-shadow: var(--button-3d);
-  cursor: pointer;
+.msg{
+  max-width:75%;
+  background:var(--soft);
+  border:1px solid var(--border);
+  padding:12px 14px;
+  border-radius:16px;
+  backdrop-filter:var(--blur);
+}
+.msg-user{
+  margin-left:auto;
+  background:rgba(100,120,255,.3);
+  border-color:rgba(100,120,255,.5);
 }
 
-/* 채팅 로그 */
-.chat-log {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  word-break: break-word;
+.read-btn{
+  align-self:center;
+  background:var(--soft);
+  padding:4px 6px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  font-size:12px;
+  cursor:pointer;
 }
 
-.msg-container {
-  display: flex;
-  gap: 6px;
-  animation: bubble .25s cubic-bezier(0.2,1.2,0.3,1);
+/* 이미지 */
+.msg-img img{
+  width:150px;border-radius:14px;
 }
-@keyframes bubble {
-  0% { transform: scale(0.85); opacity:0; }
-  60% { transform: scale(1.03); opacity:1; }
-  100% { transform: scale(1); }
+#imgModal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(20px);
 }
-
-.msg {
-  max-width: 75%;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--soft);
-  border: 1px solid var(--border);
-  backdrop-filter: var(--blur);
-}
-
-.msg-user {
-  margin-left: auto;
-  background: rgba(90,120,255,0.25);
-  border: 1px solid rgba(90,120,255,0.45);
-}
-
-.read-btn {
-  padding: 4px 6px;
-  background: var(--soft);
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  cursor: pointer;
-  font-size: 12px;
+#imgModalContent{
+  max-width:90%;max-height:90%;
+  border-radius:18px;
 }
 
 /* 입력창 */
-.input-area {
-  display: flex;
-  gap: 8px;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  backdrop-filter: var(--blur);
-  padding: 10px;
+.input-area{
+  position:fixed;bottom:70px;left:50%;
+  transform:translateX(-50%);
+  width:92%;
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:10px;
+  display:flex;gap:8px;
+  backdrop-filter:var(--blur);
+}
+textarea{
+  flex:1;background:transparent;border:none;
+  color:var(--text);
+  resize:none;outline:none;
+  font-size:14px;
 }
 
-textarea {
-  flex: 1;
-  border: none;
-  background: transparent;
-  outline: none;
-  color: var(--text);
-  font-size: 14px;
-  resize: none;
+.icon-btn{
+  width:42px;height:42px;
+  background:var(--soft);
+  border:1px solid var(--border);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  box-shadow:var(--button-3d);
 }
-
-.icon-btn {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--soft);
-  border: 1px solid var(--border);
-  box-shadow: var(--button-3d);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  font-size: 18px;
-  transition: transform .08s ease;
-}
-.icon-btn:active { transform: scale(0.92); }
+.icon-btn:active{transform:scale(.9);}
 
 /* 퀵바 */
-.quickbar {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 92%;
-  padding: 10px;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  display: flex;
-  justify-content: space-around;
+.quickbar{
+  position:fixed;bottom:12px;left:50%;
+  transform:translateX(-50%);
+  width:92%;
+  padding:10px;
+  background:var(--glass);
+  border-radius:18px;
+  border:1px solid var(--border);
+  backdrop-filter:var(--blur);
+  display:flex;justify-content:space-around;
 }
 
-.quick-btn {
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--soft);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  box-shadow: var(--button-3d);
+.quick-btn{
+  padding:8px 10px;
+  background:var(--soft);
+  border:1px solid var(--border);
+  border-radius:12px;
+  font-size:12px;
 }
-.quick-btn:active { transform: scale(0.92); }
 
 </style>
 </head>
@@ -197,18 +179,20 @@ textarea {
 
   <div class="top">
     <div class="logo">AI Assistant</div>
-    <div class="theme-toggle" id="themeToggle">🌙</div>
+    <div id="themeToggle" class="theme-toggle">🌙</div>
   </div>
 
-  <div class="chat-log" id="log">
+  <div id="log" class="chat-log">
     <div class="msg-container">
       <div class="msg">안녕하세요! 무엇을 도와드릴까요?</div>
     </div>
   </div>
 
   <div class="input-area">
-    <textarea id="input" placeholder="메시지를 입력하세요."></textarea>
-    <button class="icon-btn" id="send">➤</button>
+    <textarea id="input" placeholder="메시지를 입력하세요"></textarea>
+    <div class="icon-btn" id="voice">🎙</div>
+    <div class="icon-btn" id="image">🖼</div>
+    <div class="icon-btn" id="send">➤</div>
   </div>
 
   <div class="quickbar">
@@ -220,60 +204,83 @@ textarea {
 
 </div>
 
+<div id="imgModal">
+  <img id="imgModalContent">
+</div>
+
 <script>
 
 /* 다크모드 */
-document.getElementById("themeToggle").onclick = () => {
+themeToggle.onclick = () =>{
   document.documentElement.classList.toggle("dark");
 };
 
-/* 채팅 처리 */
+/* 채팅 함수 */
 const log = document.getElementById("log");
 const input = document.getElementById("input");
 
-function addUser(text) {
-  const div = document.createElement("div");
-  div.className = "msg-container";
-  div.innerHTML = `<div class="msg msg-user">${text}</div>`;
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+function addUser(text){
+  const div=document.createElement("div");
+  div.className="msg-container";
+  div.innerHTML=`<div class="msg msg-user">${text}</div>`;
+  log.appendChild(div); log.scrollTop=log.scrollHeight;
 }
-
-function addAI(text) {
-  const div = document.createElement("div");
-  div.className = "msg-container";
-  div.innerHTML = `
+function addAI(text){
+  const div=document.createElement("div");
+  div.className="msg-container";
+  div.innerHTML=`
     <div class="msg">${text}</div>
-    <div class="read-btn" onclick="speak(\`${text}\`)">🔊</div>
-  `;
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+    <div class="read-btn" onclick="speak(\`${text}\`)">🔊</div>`;
+  log.appendChild(div); log.scrollTop=log.scrollHeight;
 }
 
-/* ========== 로봇/기괴한 TTS ========== */
-function speak(text) {
+/* 로봇 TTS */
+function speak(text){
   const u = new SpeechSynthesisUtterance(text);
-
-  // 진짜 로봇틱하고 이상하게 만들기
   u.lang = "ko-KR";
-  u.pitch = 1;   // 낮은 음 → 기괴함
-  u.rate = 1;    // 느리게 → 더 로봇같음
-  u.volume = 1;
-
+  u.pitch = 1;
+  u.rate = 1;
   speechSynthesis.speak(u);
 }
 
-/* 메시지 전송 */
-document.getElementById("send").onclick = () => {
-  const val = input.value.trim();
-  if (!val) return;
+/* 보내기 */
+send.onclick = ()=>{
+  const val=input.value.trim();
+  if(!val) return;
+  addUser(val); input.value="";
+  setTimeout(()=>addAI("AI 응답 예시: "+val),400);
+};
 
-  addUser(val);
-  input.value = "";
+/* 이미지 생성(더미) */
+image.onclick = ()=>{
+  addAI("이미지 생성 중…");
+  setTimeout(()=>{
+    addImage("https://via.placeholder.com/300x200.png");
+  },700);
+};
 
-  setTimeout(() => {
-    addAI("AI 응답 예시: " + val);
-  }, 300);
+function addImage(url){
+  const div=document.createElement("div");
+  div.className="msg-container";
+  div.innerHTML=`
+    <div class="msg msg-img"><img src="${url}"></div>
+    <div class="read-btn" onclick="speak('이미지가 생성되었습니다')">🔊</div>`;
+  log.appendChild(div);
+  log.scrollTop=log.scrollHeight;
+}
+
+/* 이미지 확대 */
+document.addEventListener("click",(e)=>{
+  if(e.target.tagName==="IMG" && e.target.closest(".msg-img")){
+    imgModalContent.src=e.target.src;
+    imgModal.style.display="flex";
+  }
+});
+imgModal.onclick=()=>imgModal.style.display="none";
+
+/* 음성 입력(더미) */
+voice.onclick = ()=>{
+  addAI("🎙 음성 입력 기능은 서버 연결 후 작동합니다(더미 표시)");
 };
 
 </script>
