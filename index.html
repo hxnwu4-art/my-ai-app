@@ -8,7 +8,7 @@
 <style>
 
 /* ============================
-   0. Glass + Theme 변수
+   Glass + Theme 변수
 ============================ */
 :root {
   --bg: #ffffff;
@@ -33,9 +33,7 @@
   --soft: rgba(40,42,48,0.35);
 }
 
-/* ============================
-   기본 레이아웃
-============================ */
+/* 기본 레이아웃 */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -45,6 +43,7 @@ body {
   justify-content: center;
   padding: 14px;
   min-height: 100vh;
+  color: var(--text);
 }
 
 .app {
@@ -64,21 +63,17 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  color: var(--text);
 }
 
-/* ============================
-   상단 헤더
-============================ */
+/* 상단 헤더 */
 .top {
   display: flex;
   justify-content: space-between;
   align-items: center;
 
   background: var(--glass);
-  border: 1px solid var(--border);
   border-radius: 16px;
-
+  border: 1px solid var(--border);
   padding: 12px 14px;
   margin-bottom: 12px;
 }
@@ -97,19 +92,16 @@ body {
   cursor: pointer;
 }
 
-/* ============================
-   채팅 로그
-============================ */
+/* 채팅 로그 */
 .chat-log {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-
-  word-break: break-word;
   padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  word-break: break-word;
 }
 
 .msg-container {
@@ -128,7 +120,6 @@ body {
   max-width: 75%;
   padding: 12px 14px;
   border-radius: 16px;
-
   background: var(--soft);
   border: 1px solid var(--border);
   backdrop-filter: var(--blur);
@@ -141,22 +132,21 @@ body {
 }
 
 .read-btn {
+  padding: 4px 6px;
   background: var(--soft);
   border-radius: 8px;
   border: 1px solid var(--border);
-  padding: 4px 6px;
-  font-size: 12px;
   cursor: pointer;
+  font-size: 12px;
 }
 
+/* 이미지 */
 .msg-img img {
   width: 150px;
   border-radius: 12px;
 }
 
-/* ============================
-   입력창
-============================ */
+/* 입력창 */
 .input-area {
   display: flex;
   gap: 8px;
@@ -166,8 +156,6 @@ body {
   border-radius: 18px;
 
   backdrop-filter: var(--blur);
-  box-shadow: var(--shadow-3d);
-
   padding: 10px;
 }
 
@@ -175,10 +163,9 @@ textarea {
   flex: 1;
   border: none;
   background: transparent;
+  outline: none;
   color: var(--text);
   font-size: 14px;
-  resize: none;
-  outline: none;
 }
 
 .icon-btn {
@@ -189,20 +176,18 @@ textarea {
   background: var(--soft);
   border: 1px solid var(--border);
   box-shadow: var(--button-3d);
+
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
 
-  font-size: 18px;
   cursor: pointer;
-
+  font-size: 18px;
   transition: transform .08s ease;
 }
-.icon-btn:active { transform: scale(.92); }
+.icon-btn:active { transform: scale(0.92); }
 
-/* ============================
-   하단 퀵바
-============================ */
+/* 퀵바 */
 .quickbar {
   position: absolute;
   bottom: 12px;
@@ -210,13 +195,14 @@ textarea {
   transform: translateX(-50%);
 
   width: 92%;
+  padding: 10px;
+
   background: var(--glass);
   border: 1px solid var(--border);
   border-radius: 18px;
 
   display: flex;
   justify-content: space-around;
-  padding: 10px;
 }
 
 .quick-btn {
@@ -226,26 +212,21 @@ textarea {
   border: 1px solid var(--border);
   cursor: pointer;
   box-shadow: var(--button-3d);
-
   transition: transform .08s ease;
 }
-.quick-btn:active { transform: scale(.92); }
+.quick-btn:active { transform: scale(0.92); }
 
-/* ============================
-   이미지 전체보기
-============================ */
+/* 이미지 전체보기 */
 #imgModal {
   position: fixed;
-  inset:0;
-  display:none;
-
+  inset: 0;
+  display: none;
   align-items: center;
   justify-content: center;
 
   backdrop-filter: blur(22px);
   background: rgba(0,0,0,0.45);
 }
-
 #imgModalContent {
   max-width: 90%;
   max-height: 90%;
@@ -291,45 +272,46 @@ textarea {
 
 <script>
 
-/* ============== Dark Mode ============== */
+/* 다크 모드 */
 document.getElementById("themeToggle").onclick = () => {
   document.documentElement.classList.toggle("dark");
 };
 
-/* ============== 채팅 로그 ============== */
+/* ========= 채팅 처리 ========= */
 const log = document.getElementById("log");
+const input = document.getElementById("input");
 
 function addUser(text) {
-  const box = document.createElement("div");
-  box.className = "msg-container";
-  box.innerHTML = `<div class='msg msg-user'>${text}</div>`;
-  log.appendChild(box);
+  const div = document.createElement("div");
+  div.className = "msg-container";
+  div.innerHTML = `<div class="msg msg-user">${text}</div>`;
+  log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
 
 function addAI(text) {
-  const box = document.createElement("div");
-  box.className = "msg-container";
-  box.innerHTML = `
+  const div = document.createElement("div");
+  div.className = "msg-container";
+  div.innerHTML = `
     <div class="msg">${text}</div>
     <div class="read-btn" onclick="speak(\`${text}\`)">🔊</div>
   `;
-  log.appendChild(box);
+  log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
 
 function addImage(url) {
-  const box = document.createElement("div");
-  box.className = "msg-container";
-  box.innerHTML = `
-    <div class="msg msg-img"><img src="${url}"></div>
-    <div class="read-btn" onclick="speak('이미지가 생성되었습니다.')">🔊</div>
+  const div = document.createElement("div");
+  div.className = "msg-container";
+  div.innerHTML = `
+    <div class="msg msg-img"><img src="${url}"/></div>
+    <div class="read-btn" onclick="speak('이미지 생성됨')">🔊</div>
   `;
-  log.appendChild(box);
+  log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
 
-/* ============== TTS (서버 호출) ============== */
+/* ========= OpenAI TTS 호출 ========= */
 async function speak(text) {
   const res = await fetch("/api/tts", {
     method: "POST",
@@ -342,17 +324,16 @@ async function speak(text) {
   new Audio(url).play();
 }
 
-/* ============== 메시지 전송 ============== */
+/* ========= 메시지 보내기 ========= */
 document.getElementById("send").onclick = () => {
   const val = input.value.trim();
   if (!val) return;
   addUser(val);
   input.value = "";
-
-  setTimeout(()=> addAI("AI 응답 예시: " + val), 300);
+  setTimeout(() => addAI("AI 응답 예시: " + val), 300);
 };
 
-/* ============== 이미지 전체보기 ============== */
+/* ========= 이미지 전체보기 ========= */
 document.addEventListener("click", e => {
   if (e.target.tagName === "IMG" && e.target.closest(".msg-img")) {
     const modal = document.getElementById("imgModal");
@@ -360,10 +341,9 @@ document.addEventListener("click", e => {
     modalImg.src = e.target.src;
     modal.style.display = "flex";
     modalImg.style.transform = "scale(1.1)";
-    setTimeout(()=> modalImg.style.transform="scale(1)", 50);
+    setTimeout(() => modalImg.style.transform = "scale(1)", 50);
   }
 });
-
 document.getElementById("imgModal").onclick = () =>
   document.getElementById("imgModal").style.display = "none";
 
