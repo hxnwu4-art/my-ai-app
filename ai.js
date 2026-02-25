@@ -1,4 +1,3 @@
-// /api/ai.js
 export const config = { api: { bodyParser: true } };
 
 export default async function handler(req, res) {
@@ -9,7 +8,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "prompt is required" });
     }
 
-    // Groq API (무료)
     const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -27,7 +25,23 @@ export default async function handler(req, res) {
     });
 
     const data = await groqRes.json();
-    const answer = data.choices?.[0]?.message?.content || "답변 생성 실패";
+
+    // 🔥 Groq 에러 확인
+    if (!groqRes.ok) {
+      return res.status(500).json({
+        error: "Groq API Error",
+        status: groqRes.status,
+        detail: data
+      });
+    }
+
+    const answer = data.choices?.[0]?.message?.content;
+    if (!answer) {
+      return res.status(500).json({
+        error: "AI returned empty response",
+        detail: data
+      });
+    }
 
     res.status(200).json({ answer });
 
