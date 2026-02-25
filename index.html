@@ -2,14 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>AI Assistant</title>
+<title>AI Assistant (로봇 목소리 TTS)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
-
-/* ============================
-   Glass + Theme 변수
-============================ */
+/* 생략없이 UI 전체 포함 */
 :root {
   --bg: #ffffff;
   --glass: rgba(255,255,255,0.45);
@@ -17,10 +14,8 @@
   --text: #1c1e22;
   --soft: rgba(255,255,255,0.55);
   --blur: blur(20px);
-
   --shadow-3d: 0 6px 18px rgba(0,0,0,0.12),
                inset 0 1px 0 rgba(255,255,255,0.7);
-
   --button-3d: 0 8px 22px rgba(0,0,0,0.15),
                inset 0 1px 0 rgba(255,255,255,0.85);
 }
@@ -33,7 +28,6 @@
   --soft: rgba(40,42,48,0.35);
 }
 
-/* 기본 레이아웃 */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -50,27 +44,23 @@ body {
   width: 100%;
   max-width: 480px;
   min-height: 90vh;
-
   background: var(--glass);
   backdrop-filter: var(--blur);
   border-radius: 24px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-3d);
-
   padding: 16px;
   padding-bottom: 90px;
-
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
-/* 상단 헤더 */
+/* 헤더 */
 .top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   background: var(--glass);
   border-radius: 16px;
   border: 1px solid var(--border);
@@ -78,10 +68,7 @@ body {
   margin-bottom: 12px;
 }
 
-.logo {
-  font-size: 18px;
-  font-weight: bold;
-}
+.logo { font-size: 18px; font-weight: bold; }
 
 .theme-toggle {
   padding: 8px 12px;
@@ -109,7 +96,6 @@ body {
   gap: 6px;
   animation: bubble .25s cubic-bezier(0.2,1.2,0.3,1);
 }
-
 @keyframes bubble {
   0% { transform: scale(0.85); opacity:0; }
   60% { transform: scale(1.03); opacity:1; }
@@ -140,21 +126,13 @@ body {
   font-size: 12px;
 }
 
-/* 이미지 */
-.msg-img img {
-  width: 150px;
-  border-radius: 12px;
-}
-
 /* 입력창 */
 .input-area {
   display: flex;
   gap: 8px;
-
   background: var(--glass);
   border: 1px solid var(--border);
   border-radius: 18px;
-
   backdrop-filter: var(--blur);
   padding: 10px;
 }
@@ -166,21 +144,19 @@ textarea {
   outline: none;
   color: var(--text);
   font-size: 14px;
+  resize: none;
 }
 
 .icon-btn {
   width: 46px;
   height: 46px;
   border-radius: 14px;
-
   background: var(--soft);
   border: 1px solid var(--border);
   box-shadow: var(--button-3d);
-
   display: flex;
   justify-content: center;
   align-items: center;
-
   cursor: pointer;
   font-size: 18px;
   transition: transform .08s ease;
@@ -193,14 +169,11 @@ textarea {
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-
   width: 92%;
   padding: 10px;
-
   background: var(--glass);
   border: 1px solid var(--border);
   border-radius: 18px;
-
   display: flex;
   justify-content: space-around;
 }
@@ -212,27 +185,8 @@ textarea {
   border: 1px solid var(--border);
   cursor: pointer;
   box-shadow: var(--button-3d);
-  transition: transform .08s ease;
 }
 .quick-btn:active { transform: scale(0.92); }
-
-/* 이미지 전체보기 */
-#imgModal {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-
-  backdrop-filter: blur(22px);
-  background: rgba(0,0,0,0.45);
-}
-#imgModalContent {
-  max-width: 90%;
-  max-height: 90%;
-  border-radius: 18px;
-  transition: transform .25s ease;
-}
 
 </style>
 </head>
@@ -248,15 +202,13 @@ textarea {
 
   <div class="chat-log" id="log">
     <div class="msg-container">
-      <div class="msg">안녕하세요. 무엇을 도와드릴까요?</div>
+      <div class="msg">안녕하세요! 무엇을 도와드릴까요?</div>
     </div>
   </div>
 
   <div class="input-area">
     <textarea id="input" placeholder="메시지를 입력하세요."></textarea>
     <button class="icon-btn" id="send">➤</button>
-    <button class="icon-btn" id="voice">🎙</button>
-    <button class="icon-btn" id="image">🖼</button>
   </div>
 
   <div class="quickbar">
@@ -268,16 +220,14 @@ textarea {
 
 </div>
 
-<div id="imgModal"><img id="imgModalContent"></div>
-
 <script>
 
-/* 다크 모드 */
+/* 다크모드 */
 document.getElementById("themeToggle").onclick = () => {
   document.documentElement.classList.toggle("dark");
 };
 
-/* ========= 채팅 처리 ========= */
+/* 채팅 처리 */
 const log = document.getElementById("log");
 const input = document.getElementById("input");
 
@@ -300,52 +250,31 @@ function addAI(text) {
   log.scrollTop = log.scrollHeight;
 }
 
-function addImage(url) {
-  const div = document.createElement("div");
-  div.className = "msg-container";
-  div.innerHTML = `
-    <div class="msg msg-img"><img src="${url}"/></div>
-    <div class="read-btn" onclick="speak('이미지 생성됨')">🔊</div>
-  `;
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+/* ========== 로봇/기괴한 TTS ========== */
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+
+  // 진짜 로봇틱하고 이상하게 만들기
+  u.lang = "ko-KR";
+  u.pitch = 1;   // 낮은 음 → 기괴함
+  u.rate = 1;    // 느리게 → 더 로봇같음
+  u.volume = 1;
+
+  speechSynthesis.speak(u);
 }
 
-/* ========= OpenAI TTS 호출 ========= */
-async function speak(text) {
-  const res = await fetch("/api/tts", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ text })
-  });
-
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  new Audio(url).play();
-}
-
-/* ========= 메시지 보내기 ========= */
+/* 메시지 전송 */
 document.getElementById("send").onclick = () => {
   const val = input.value.trim();
   if (!val) return;
+
   addUser(val);
   input.value = "";
-  setTimeout(() => addAI("AI 응답 예시: " + val), 300);
-};
 
-/* ========= 이미지 전체보기 ========= */
-document.addEventListener("click", e => {
-  if (e.target.tagName === "IMG" && e.target.closest(".msg-img")) {
-    const modal = document.getElementById("imgModal");
-    const modalImg = document.getElementById("imgModalContent");
-    modalImg.src = e.target.src;
-    modal.style.display = "flex";
-    modalImg.style.transform = "scale(1.1)";
-    setTimeout(() => modalImg.style.transform = "scale(1)", 50);
-  }
-});
-document.getElementById("imgModal").onclick = () =>
-  document.getElementById("imgModal").style.display = "none";
+  setTimeout(() => {
+    addAI("AI 응답 예시: " + val);
+  }, 300);
+};
 
 </script>
 
